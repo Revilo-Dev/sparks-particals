@@ -1,0 +1,52 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev'
+}
+base { archivesName = 'sparks-neoforge-26.3' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+neoForge {
+    version = '26.3.0.114'
+    runs {
+        client { client() }
+        server {
+            server()
+            programArguments.addAll '--nogui', '--port', '25573'
+        }
+    }
+    // Forward explicitly supplied trust-store settings to development game JVMs.
+    runs.configureEach {
+        ['javax.net.ssl.trustStoreType', 'javax.net.ssl.trustStore', 'javax.net.ssl.trustStorePassword'].each { key ->
+            def value = System.getProperty(key)
+            if (value != null) systemProperty key, value
+        }
+    }
+    mods {
+        sparks { sourceSet sourceSets.main }
+    }
+}
+// Compile the small shared core into each mod; consumers install one target JAR.
+sourceSets.main.java.srcDir rootProject.file('core/src/main/java')
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('processResources') {
+    inputs.property 'modVersion', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand mod_version: project.version }
+}
+publishing {
+    publications { mavenJava(MavenPublication) { from components.java; artifactId = 'sparks-neoforge-26.3' } }
+}
+
+// Forward the console so development servers can be stopped with the stop command.
+tasks.named('runServer', JavaExec) { standardInput = System.in }
+
+sourceSets.main.java.srcDir rootProject.file('shared/src/main/java')
+
+sourceSets.test.java.srcDir rootProject.file('shared/src/test/java')
+tasks.register('verifyEffects', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'com.revilo.sparks.EffectChecks' }
+tasks.named('check') { dependsOn 'verifyEffects' }
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+// Contract checks run through verifyEffects rather than a JUnit engine.
+tasks.named('test') { failOnNoDiscoveredTests = false }

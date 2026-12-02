@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "duration_ticks": 60,
+  "loop": false,
+  "layers": [
+    {
+      "shape": "ring",
+      "particle": "minecraft:dust",
+      "color": 16756019,
+      "end_color": 11868933,
+      "radius": 1.5,
+      "points": 64,
+      "rate": 120,
+      "lifetime": 20,
+      "size": 0.6,
+      "gravity": 0,
+      "buoyancy": 0.015,
+      "drag": 0.08,
+      "spin": 0.04,
+      "enabled": true
+    }
+  ]
+}

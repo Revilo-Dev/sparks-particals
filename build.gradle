@@ -1,111 +1,12 @@
 plugins {
-    id 'java-library'
-    id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.38'
+    id 'base'
+    id 'net.neoforged.moddev' version '2.0.148' apply false
 }
-
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
+allprojects {
+    group = providers.gradleProperty('mod_group_id').get()
+    version = providers.gradleProperty('mod_version').get()
 }
-
-version = mod_version          // pulled from gradle.properties
-group = mod_group_id           // pulled from gradle.properties
-
-base {
-    archivesName = mod_id
-}
-
-// Mojang ships Java 21 for 1.21.1, so we target Java 21
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-repositories {
-    // Add additional repositories if needed
-}
-
-runs {
-    configureEach {
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
-        systemProperty 'forge.logging.console.level', 'debug'
-        modSource project.sourceSets.main
-    }
-
-    client {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-    }
-
-    server {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        argument '--nogui'
-    }
-
-    gameTestServer {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-    }
-
-    data {
-        arguments.addAll '--mod', project.mod_id, '--all',
-                '--output', file('src/generated/resources/').absolutePath,
-                '--existing', file('src/main/resources/').absolutePath
-    }
-}
-
-// Include data-generated resources in the main resource set
-sourceSets.main.resources { srcDir 'src/generated/resources' }
-
-// Optional runtime configuration
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
-
-dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
-    // other mod/library dependencies can go here
-}
-
-// Replace properties inside neoforge.mods.toml with gradle.properties values
-tasks.withType(ProcessResources).configureEach {
-    def replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description
-    ]
-    inputs.properties replaceProperties
-
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand replaceProperties
-    }
-}
-
-// Publishing setup (local maven repo under ./repo)
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
-        }
-    }
-    repositories {
-        maven {
-            url "file://${project.projectDir}/repo"
-        }
-    }
-}
-
-// Compile settings
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-}
-
-// IntelliJ IDEA sources + javadoc download
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
-    }
-}
+tasks.named('build') { dependsOn ':core:build', ':neoforge-1.21.1:build', ':neoforge-26.3:build' }
+tasks.named('check') { dependsOn ':core:check', ':neoforge-1.21.1:check', ':neoforge-26.3:check' }
+tasks.named('clean') { dependsOn ':core:clean', ':neoforge-1.21.1:clean', ':neoforge-26.3:clean' }
+tasks.named('wrapper') { gradleVersion = '9.2.1'; distributionType = Wrapper.DistributionType.BIN }

@@ -36,3 +36,9 @@ replay_pid*
 # os
 .DS_Store
 Thumbs.db
+
+# All Sparks platform outputs
+**/build/
+**/run/
+**/runs/
+/.gradle-native/

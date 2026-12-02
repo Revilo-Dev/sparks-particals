@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="sparks"
+version="${mod_version}"
+displayName="Sparks"
+authors="ReviloDev"
+description='''Particle creation tools and reusable effects library. Development baseline.'''
+[[dependencies.sparks]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.114,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.sparks]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+ordering="NONE"
+side="BOTH"

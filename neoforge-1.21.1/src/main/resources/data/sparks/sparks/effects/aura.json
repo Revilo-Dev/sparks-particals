@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "duration_ticks": 40,
+  "loop": true,
+  "layers": [
+    {
+      "shape": "aura",
+      "particle": "sparks:fire_aura_ember_mid",
+      "color": 16081672,
+      "end_color": 16081672,
+      "radius": 3,
+      "points": 36,
+      "rate": 720,
+      "lifetime": 12,
+      "size": 0.05,
+      "gravity": 0,
+      "buoyancy": 0,
+      "drag": 0.12,
+      "spin": 0.11,
+      "enabled": true,
+      "sprite": "minecraft:generic_0",
+      "pulse_amplitude": 0,
+      "pulse_speed": 0,
+      "pulse_ticks": 40
+    }
+  ]
+}
